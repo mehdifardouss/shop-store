@@ -6,6 +6,28 @@ const CURRENCY_FORMATTER = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD"
 });
+const OFFLINE_PRODUCT_PREVIEWS = [
+    {
+        name: "PlayStation 5",
+        category: "Console preview",
+        description: "A centerpiece for gaming nights, streaming, and shared living-room play."
+    },
+    {
+        name: "Wireless controller",
+        category: "Controller preview",
+        description: "A handheld-control concept for comfortable sessions and quick-access buttons."
+    },
+    {
+        name: "Gaming headset",
+        category: "Audio preview",
+        description: "An over-ear audio concept for focused play and clearer team conversations."
+    },
+    {
+        name: "Compact gaming keyboard",
+        category: "Desk setup preview",
+        description: "A compact desk-accessory concept for a tidy, responsive gaming setup."
+    }
+];
 
 const state = {
     products: [],
@@ -275,21 +297,24 @@ async function loadProducts() {
                         <p>Check that the product service is running, then try again.</p>
                         <button class="button button-dark" type="button" data-action="retry">Try again</button>
                     </div>
-                    <article class="product-card product-preview-card">
-                        <div class="product-image-button preview-image">
-                            <span class="product-stock">Image preview</span>
-                            <img class="product-image" src="src/PS5.png" alt="PlayStation 5 product image preview" width="894" height="629" loading="lazy">
-                        </div>
-                        <div class="product-card-copy">
-                            <p class="product-category">Sample artwork</p>
-                            <h3 class="product-preview-name">PlayStation 5</h3>
-                            <p class="product-description">This local image is a visual preview only. Live price and availability come from the product catalog.</p>
-                            <div class="product-card-footer">
-                                <span class="preview-unavailable">Not for sale</span>
-                                <button class="add-to-cart" type="button" data-action="retry">Retry catalog</button>
-                            </div>
-                        </div>
-                    </article>
+                    <div class="catalog-preview-grid">
+                        ${OFFLINE_PRODUCT_PREVIEWS.map(product => `
+                            <article class="product-card product-preview-card">
+                                <div class="product-image-button preview-image">
+                                    <span class="product-stock">Sample image</span>
+                                    <img class="product-image" src="src/PS5.png" alt="PlayStation 5 image reused for this visual sample" width="894" height="629" loading="lazy">
+                                </div>
+                                <div class="product-card-copy">
+                                    <p class="product-category">${escapeHTML(product.category)}</p>
+                                    <h3 class="product-preview-name">${escapeHTML(product.name)}</h3>
+                                    <p class="product-description">${escapeHTML(product.description)}</p>
+                                    <div class="product-card-footer">
+                                        <span class="preview-unavailable">Preview only - Not for sale</span>
+                                    </div>
+                                </div>
+                            </article>
+                        `).join("")}
+                    </div>
                 </div>`;
         }
         if (elements.catalogStatus) elements.catalogStatus.textContent = "The product collection is temporarily unavailable.";

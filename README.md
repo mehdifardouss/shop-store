@@ -10,6 +10,6 @@ A lightweight storefront built with semantic HTML, CSS, and browser JavaScript. 
 
 The API should return a JSON array of products with `id`, `name`, `price`, and `stock`. The storefront also uses `description`, `categoryName`, `categoryId`, and `image` when available. Relative image paths are resolved against the API host.
 
-If the API is unavailable, the catalog shows an explicitly labeled local PlayStation 5 image preview. It is not a live listing and cannot be purchased.
+If the API is unavailable, the catalog shows four explicitly labeled visual sample cards using the local PlayStation 5 image. Their copy is illustrative only; they are not live listings and cannot be purchased.
 
 `yourproducts.html` displays the same browser-persisted shopping bag. Checkout validates customer details locally for review only; this project has no order or payment endpoint, so it does not submit orders or collect payments.
