@@ -1,129 +1,66 @@
-
-<!DOCTYPE html>
-<html lang="fr">
-
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Suivre mes commandes</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Review and update the items in your Shop Store shopping bag.">
+    <meta name="theme-color" content="#11130f">
+    <title>Your shopping bag — Shop Store</title>
+    <link rel="icon" type="image/png" href="src/logo.png">
     <link rel="stylesheet" href="interface.css">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <script src="shop.js" defer></script>
 </head>
-
 <body>
-    <header>
-        <div class="logo">
-            <img src="src/newlogo.png" alt="Shop Logo">
-            <h1>SHOP</h1>
-        </div>
-        <nav>
-            <ul>
-                <li><a href="interface.html">Home</a></li>
-                 <li><a href="yourproducts.html">mes produits</a></li>
-            </ul>
+    <div class="announcement">Your bag is saved in this browser</div>
+    <header class="site-header">
+        <a class="brand" href="interface.html" aria-label="Shop Store home">
+            <img src="src/logo.png" alt="" width="42" height="40">
+            <span>shop<span class="brand-period">.</span></span>
+        </a>
+        <nav class="primary-navigation cart-page-navigation" aria-label="Main navigation">
+            <a href="interface.html#categories">Categories</a>
+            <a href="interface.html#catalog">Shop all</a>
         </nav>
-
-        
+        <a class="header-cart" href="yourproducts.html" aria-current="page" aria-label="Your shopping bag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+            <span>Bag</span><span class="cart-count" data-cart-count aria-live="polite">0</span>
+        </a>
     </header>
-
-    <div class="container">
-        <h1 class="tiitre">Suivre ma commande</h1>
-        <p class="description">Entrez votre adresse e-mail pour retrouver vo commandes</p>
-        <div class="search">
-            <input  class="iin" type="email" id="emaAil" placeholder="Entrez votre adresse e-mail .....">
-            <button onclick="searchOrder()">Rechercher</button>
+    <main class="bag-page page-width">
+        <div class="bag-heading"><div><p class="eyebrow">Saved for you</p><h1>Your shopping bag</h1></div><a class="text-link" href="interface.html#catalog">Continue shopping <span aria-hidden="true">→</span></a></div>
+        <div class="bag-layout">
+            <section class="bag-items-panel" aria-label="Items in your shopping bag">
+                <div class="bag-page-items" id="cart-page-items"></div>
+            </section>
+            <aside class="bag-summary" aria-labelledby="summary-title">
+                <h2 id="summary-title">Order summary</h2>
+                <p class="cart-total" id="cart-page-total">Subtotal <strong>$0.00</strong></p>
+                <p class="muted">Delivery and any applicable taxes are not included.</p>
+                <button class="button button-primary checkout-trigger" type="button">Continue to checkout</button>
+                <p class="summary-note">Checkout details are for review only. Orders and payments are not currently processed.</p>
+            </aside>
         </div>
-        <div class="order-card">
-            <div class="order-header">
-                <div>
-                    <h3 class="vos"> Vos Commande </h3>
-                     
-                </div>
-<article id="${p.id}" class="myproduct-card">
-        <div class="dataaa">
-        <img src="src/ps5.png" alt="PlayStation 5">
-                            <p>Sony · Consoles</p>
-                            <h3>PlayStation 5</h3>
-                            <h4>$499.99</h4>
-                            <p>DDD</p>
-                            <div class="quantity">
-                            <input type="number" value="1" min="1" style="width: 40px; background-color:green;border: none;">
-  
-</div>
-
-   <div class="buttons">
-         <button class="deleteproduct">
-            <i class="fa-solid fa-trash"></i>
-            Remove
-        </button>
-        <button class="confirmebutton">
-            <i class="fa-regular fa-square-check"></i>
-            confirmer
-        </button>
-   </div><div>   <p class="statu">status</p></div>
-    </article>
-     <article id="${p.id}" class="myproduct-card">
-        <div class="dataaa">
-        <img src="src/ps5.png" alt="PlayStation 5">
-                            <p>Sony · Consoles</p>
-                            <h3>PlayStation 5</h3>
-                            <h4>$499.99</h4>
-                            <p>DDD</p>
-                            <div class="quantity">
-                            <input type="number" value="1" min="1" style="width: 40px; background-color:green;border: none;">
-  
-</div>
-
-   <div class="buttons">
-         <button class="deleteproduct">
-            <i class="fa-solid fa-trash"></i>
-            Remove
-        </button>
-        <button class="confirmebutton">
-            <i class="fa-regular fa-square-check"></i>
-            confirmer
-        </button>
-        
-   </div><div class="stt">   <p class="statu">status</p></div>
-
-    </article>
-
-
-            <p class="totale">Total : $0</p>
-        </div>
-    </div>
-
-    <footer id="footer">
-        <div class="start">
-            <div class="text">
-                <h2>SHOP</h2>
-                <p>Your ultimate destination for <br>
-                    gaming products and accessories.</p>
-            </div>
-            <div>
-                <h3>Quick Links</h3>
-                <ul>
-                    <li><a href="#head">Home</a></li>
-                    <li><a href="#produiit">Products</a></li>
-                    <li><a href="#footer">Contact</a></li>
-                    <li><a href="#footer">Apropos de nous</a></li>
-                    <li><a href="#footer">Votre Panier</a></li>
-                    
-                </ul>
-            </div>
-            <div>
-                <h3>Follow Us</h3>
-                <div class="social">
-                    <a href=""><i class="fa-brands fa-facebook"> facebook</i></a>
-                    <a href=""><i class="fa-brands fa-instagram"> instagram</i></a>
-                    <a href=""><i class="fa-brands fa-discord"> discord</i></a>
-
-                </div>
-            </div>
-        </div>
-        <div class=" last">
-            <p> 2026 SHOP. All Rights Reserved.</p>
-        </div>
+    </main>
+    <footer class="site-footer">
+        <div class="page-width footer-bottom"><a class="text-link" href="interface.html">← Back to Shop Store</a><span>© <span id="current-year">2026</span> Shop Store</span></div>
     </footer>
-    <script src="shop.js"></script>
+    <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
+        <form class="checkout-form" id="checkout-form">
+            <div class="dialog-header"><div><p class="eyebrow">One last step</p><h2 id="checkout-title">Your details</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close checkout">×</button></div>
+            <p class="muted">Review your details and bag total. No order or payment will be submitted.</p>
+            <div class="form-grid">
+                <label class="form-field form-field-wide">Full name<input name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your full name"></label>
+                <label class="form-field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+                <label class="form-field">Phone number<input name="phone" type="tel" autocomplete="tel" required title="Enter a phone number using digits and common phone symbols." placeholder="+1 555 0100"></label>
+                <label class="form-field form-field-wide">Delivery address<input name="address" autocomplete="street-address" required minlength="5" maxlength="200" placeholder="Street address"></label>
+                <label class="form-field">City<input name="city" autocomplete="address-level2" required minlength="2" maxlength="80" placeholder="City"></label>
+                <label class="form-field">Postal code<input name="postalCode" autocomplete="postal-code" required title="Enter a postal code using 3–12 letters, numbers, spaces, or hyphens." placeholder="Postal code"></label>
+            </div>
+            <p class="checkout-total" id="checkout-total">Bag subtotal <strong>$0.00</strong></p>
+            <button class="button button-primary" type="submit">Review details</button>
+            <p class="form-message" id="checkout-message" role="status" aria-live="polite"></p>
+        </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
