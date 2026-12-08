@@ -1,6 +1,9 @@
 "use strict";
 
 const PRODUCTS_API_URL = "http://localhost:3000/api/products";
+const CHEAPSHARK_DEALS_API_URL = "https://www.cheapshark.com/api/1.0/deals?upperPrice=60&pageSize=24&sortBy=Deal%20Rating&desc=1&onSale=1&country=US";
+const CHEAPSHARK_STORES_API_URL = "https://www.cheapshark.com/api/1.0/stores";
+const CHEAPSHARK_REDIRECT_URL = "https://www.cheapshark.com/redirect?dealID=";
 const CART_STORAGE_KEY = "shop-store-cart-v1";
 const CURRENCY_FORMATTER = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -136,6 +139,21 @@ function resolveImage(image) {
     }
 }
 
+async function fetchJSON(url, timeout = 5000) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), timeout);
+    try {
+        const response = await fetch(url, {
+            headers: { Accept: "application/json" },
+            signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`Request returned HTTP ${response.status}.`);
+        return await response.json();
+    } finally {
+        window.clearTimeout(timeoutId);
+    }
+}
+
 function normalizeProduct(product) {
     const price = Number(product.price);
     const stock = Number(product.stock);
@@ -154,7 +172,47 @@ function normalizeProduct(product) {
         categoryId: product.categoryId === null || product.categoryId === undefined
             ? null
             : String(product.categoryId),
-        image: String(product.image || "")
+        image: String(product.image || ""),
+        source: "local"
+    };
+}
+
+function normalizeCheapSharkDeal(deal, stores) {
+    if (!deal || typeof deal !== "object") return null;
+
+    const price = Number(deal.salePrice);
+    const normalPrice = Number(deal.normalPrice);
+    const dealId = String(deal.dealID || "");
+    if (!dealId || !/^[A-Za-z0-9%+/=_-]+$/.test(dealId) ||
+        !String(deal.title || "").trim() || !Number.isFinite(price) || price < 0 ||
+        !Number.isFinite(normalPrice) || normalPrice < price) {
+        return null;
+    }
+
+    const image = String(deal.thumb || "");
+    const store = stores.get(String(deal.storeID));
+    const ratingText = String(deal.steamRatingText || "").trim();
+    const ratingPercent = Number(deal.steamRatingPercent);
+    const description = ratingText && Number.isFinite(ratingPercent) && ratingPercent > 0
+        ? `PC game deal at ${store || "an online game store"}. Steam players rate it ${ratingText.toLowerCase()} (${ratingPercent}% positive).`
+        : `Current PC game deal from ${store || "an online game store"}. Prices and availability can change.`;
+
+    return {
+        id: `cheapshark-${dealId}`,
+        name: String(deal.title).trim(),
+        description,
+        price,
+        normalPrice,
+        savings: Number(deal.savings) || 0,
+        stock: 1,
+        categoryName: "PC games",
+        categoryId: "cheapshark-pc-games",
+        image: image.startsWith("https://") ? image : "",
+        source: "cheapshark",
+        storeName: store || "Online game store",
+        steamRatingText: ratingText,
+        steamRatingPercent: Number.isFinite(ratingPercent) && ratingPercent > 0 ? ratingPercent : null,
+        externalUrl: `${CHEAPSHARK_REDIRECT_URL}${dealId}`
     };
 }
 
@@ -248,24 +306,39 @@ function renderProducts() {
         return;
     }
 
-    elements.productList.innerHTML = products.map(product => `
-        <article class="product-card" data-product-id="${escapeHTML(product.id)}">
-            <button class="product-image-button" type="button" data-action="details" data-id="${escapeHTML(product.id)}" aria-label="View details for ${escapeHTML(product.name)}">
-                <span class="product-stock ${product.stock > 0 ? "" : "is-out"}">${product.stock > 0 ? "Available" : "Out of stock"}</span>
-                ${productImage(product, "product-image")}
-            </button>
-            <div class="product-card-copy">
-                <p class="product-category">${escapeHTML(product.categoryName)}</p>
-                <button class="product-name" type="button" data-action="details" data-id="${escapeHTML(product.id)}">${escapeHTML(product.name)}</button>
-                <p class="product-description">${escapeHTML(product.description || "A considered find for everyday life.")}</p>
-                <div class="product-card-footer"><strong class="product-price">${formatPrice(product.price)}</strong>
-                    <button class="add-to-cart" type="button" data-action="add" data-id="${escapeHTML(product.id)}" ${product.stock < 1 ? "disabled" : ""} aria-label="Add ${escapeHTML(product.name)} to bag">
-                        <span aria-hidden="true">+</span> Add to bag
-                    </button>
+    elements.productList.innerHTML = products.map(product => {
+        const isExternalDeal = product.source === "cheapshark";
+        const availability = isExternalDeal
+            ? "Live deal"
+            : product.stock > 0 ? "Available" : "Out of stock";
+        const originalPrice = isExternalDeal && product.normalPrice > product.price
+            ? `<del class="product-original-price">${formatPrice(product.normalPrice)}</del>`
+            : "";
+        const action = isExternalDeal
+            ? `<a class="add-to-cart deal-link" href="${escapeHTML(product.externalUrl)}" target="_blank" rel="noopener noreferrer" aria-label="View ${escapeHTML(product.name)} deal at ${escapeHTML(product.storeName)}">View deal <span aria-hidden="true">↗</span></a>`
+            : `<button class="add-to-cart" type="button" data-action="add" data-id="${escapeHTML(product.id)}" ${product.stock < 1 ? "disabled" : ""} aria-label="Add ${escapeHTML(product.name)} to bag"><span aria-hidden="true">+</span> Add to bag</button>`;
+
+        return `
+            <article class="product-card" data-product-id="${escapeHTML(product.id)}">
+                <button class="product-image-button" type="button" data-action="details" data-id="${escapeHTML(product.id)}" aria-label="View details for ${escapeHTML(product.name)}">
+                    <span class="product-stock ${isExternalDeal ? "deal-available" : product.stock > 0 ? "" : "is-out"}">${availability}</span>
+                    ${isExternalDeal && product.savings > 0 ? `<span class="deal-discount">${Math.round(product.savings)}% off</span>` : ""}
+                    ${productImage(product, "product-image")}
+                </button>
+                <div class="product-card-copy">
+                    <p class="product-category">${escapeHTML(product.categoryName)}</p>
+                    <button class="product-name" type="button" data-action="details" data-id="${escapeHTML(product.id)}">${escapeHTML(product.name)}</button>
+                    <p class="product-description">${escapeHTML(product.description || "A considered find for everyday life.")}</p>
+                    <div class="product-card-footer">
+                        <span class="product-pricing">
+                            <strong class="product-price">${formatPrice(product.price)}</strong>
+                            ${originalPrice}
+                        </span>
+                        ${action}
+                    </div>
                 </div>
-            </div>
-        </article>
-    `).join("");
+            </article>`;
+    }).join("");
 }
 
 async function loadProducts() {
@@ -273,28 +346,64 @@ async function loadProducts() {
     if (elements.productList) elements.productList.setAttribute("aria-busy", "true");
 
     try {
-        const response = await fetch(PRODUCTS_API_URL, { headers: { Accept: "application/json" } });
-        if (!response.ok) throw new Error(`Product API returned HTTP ${response.status}.`);
-        const data = await response.json();
+        const data = await fetchJSON(PRODUCTS_API_URL, 3500);
         if (!Array.isArray(data)) throw new Error("The product API response was not a list.");
 
-        state.products = data.map(normalizeProduct).filter(product => {
+        const products = data.map(normalizeProduct).filter(product => {
             if (product) return true;
             console.warn("Skipping a product with missing or invalid catalog fields.");
             return false;
         });
+        if (products.length) {
+            state.products = products;
+            renderCategories();
+            renderProducts();
+            return;
+        }
+        console.info("The local product API has no products; trying live PC game deals.");
+    } catch (error) {
+        console.info("The local product API is unavailable; trying live PC game deals.", error);
+    }
+
+    try {
+        const [dealsResult, storesResult] = await Promise.allSettled([
+            fetchJSON(CHEAPSHARK_DEALS_API_URL, 10000),
+            fetchJSON(CHEAPSHARK_STORES_API_URL, 10000)
+        ]);
+        if (dealsResult.status === "rejected") throw dealsResult.reason;
+        const deals = dealsResult.value;
+        const storeData = storesResult.status === "fulfilled" ? storesResult.value : [];
+        if (storesResult.status === "rejected") {
+            console.warn("The game deals loaded, but retailer names are temporarily unavailable.", storesResult.reason);
+        }
+        if (!Array.isArray(deals)) throw new Error("The public game deals response was not a list.");
+        const stores = new Map(
+            (Array.isArray(storeData) ? storeData : [])
+                .filter(store => store && store.storeID && store.storeName && Number(store.isActive) === 1)
+                .map(store => [String(store.storeID), String(store.storeName)])
+        );
+        state.products = deals.map(deal => normalizeCheapSharkDeal(deal, stores)).filter(product => {
+            if (product) return true;
+            console.warn("Skipping a game deal with invalid title, price, or deal link.");
+            return false;
+        });
+
+        if (!state.products.length) throw new Error("The public game deals API returned no usable offers.");
         renderCategories();
         renderProducts();
+        if (elements.catalogStatus) {
+            elements.catalogStatus.innerHTML = `Live PC game offers via <a href="https://www.cheapshark.com/" target="_blank" rel="noopener noreferrer">CheapShark</a>. Prices and availability may change; follow “View deal” for the merchant's current offer.`;
+        }
     } catch (error) {
-        console.error("Could not load products from the configured API:", error);
+        console.error("Could not load live PC game deals:", error);
         if (elements.productList) {
             elements.productList.setAttribute("aria-busy", "false");
             elements.productList.innerHTML = `
                 <div class="catalog-offline">
                     <div class="empty-state error-state">
                         <span aria-hidden="true">!</span>
-                        <h3>We couldn't load the collection</h3>
-                        <p>Check that the product service is running, then try again.</p>
+                        <h3>Live products are temporarily unavailable</h3>
+                        <p>Both product sources are unavailable right now. Try again shortly.</p>
                         <button class="button button-dark" type="button" data-action="retry">Try again</button>
                     </div>
                     <div class="catalog-preview-grid">
@@ -317,7 +426,7 @@ async function loadProducts() {
                     </div>
                 </div>`;
         }
-        if (elements.catalogStatus) elements.catalogStatus.textContent = "The product collection is temporarily unavailable.";
+        if (elements.catalogStatus) elements.catalogStatus.textContent = "Live product sources are temporarily unavailable.";
         if (elements.categoryList) elements.categoryList.innerHTML =
             '<p class="muted" data-category-status>Categories will appear when the collection is available.</p>';
         if (elements.resultCount) elements.resultCount.textContent = "";
@@ -445,19 +554,31 @@ function openProductDetails(id) {
     const product = state.products.find(item => productKey(item) === String(id));
     if (!product || !elements.detailDialog || !elements.detailContent) return;
 
+    const isExternalDeal = product.source === "cheapshark";
+    const price = isExternalDeal && product.normalPrice > product.price
+        ? `<p class="detail-price">${formatPrice(product.price)} <del class="product-original-price">${formatPrice(product.normalPrice)}</del></p>`
+        : `<p class="detail-price">${formatPrice(product.price)}</p>`;
+    const dealInfo = isExternalDeal
+        ? `<p class="detail-stock">${escapeHTML(product.storeName)} deal · Check current price at the merchant</p>
+            ${product.steamRatingText && product.steamRatingPercent ? `<p class="deal-rating">Steam players: ${escapeHTML(product.steamRatingText)} (${product.steamRatingPercent}% positive)</p>` : ""}`
+        : `<p class="detail-stock ${product.stock < 1 ? "is-out" : ""}">${product.stock > 0 ? `${product.stock} available` : "Currently out of stock"}</p>`;
+    const action = isExternalDeal
+        ? `<a class="button button-primary" href="${escapeHTML(product.externalUrl)}" target="_blank" rel="noopener noreferrer">View deal at ${escapeHTML(product.storeName)} <span aria-hidden="true">↗</span></a>`
+        : `<label class="detail-quantity">Quantity
+                <input type="number" min="1" max="${product.stock}" value="1" data-detail-quantity ${product.stock < 1 ? "disabled" : ""}>
+            </label>
+            <button class="button button-primary" type="button" data-action="add" data-id="${escapeHTML(product.id)}" ${product.stock < 1 ? "disabled" : ""}>Add to bag</button>`;
+
     elements.detailContent.innerHTML = `
         <div class="detail-layout">
             <div class="detail-image-wrap">${productImage(product, "detail-image")}</div>
             <div class="detail-copy">
                 <p class="eyebrow">${escapeHTML(product.categoryName)}</p>
                 <h2 id="detail-title">${escapeHTML(product.name)}</h2>
-                <p class="detail-price">${formatPrice(product.price)}</p>
+                ${price}
                 <p class="detail-description">${escapeHTML(product.description || "A considered find for everyday life.")}</p>
-                <p class="detail-stock ${product.stock < 1 ? "is-out" : ""}">${product.stock > 0 ? `${product.stock} available` : "Currently out of stock"}</p>
-                <label class="detail-quantity">Quantity
-                    <input type="number" min="1" max="${product.stock}" value="1" data-detail-quantity ${product.stock < 1 ? "disabled" : ""}>
-                </label>
-                <button class="button button-primary" type="button" data-action="add" data-id="${escapeHTML(product.id)}" ${product.stock < 1 ? "disabled" : ""}>Add to bag</button>
+                ${dealInfo}
+                ${action}
             </div>
         </div>`;
     elements.detailDialog.showModal();
