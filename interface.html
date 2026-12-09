@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Explore Steam PC game offers, add picks to a local demo bag, and browse computers and accessories in the Shop Store catalog.">
+    <meta name="description" content="Browse Steam PC game offers and Shop Store's verified computers and accessories catalog.">
     <meta name="theme-color" content="#11130f">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Shop Store — PC game deals">
-    <meta property="og:description" content="Browse Steam PC game offers and computers, then try the local demo shopping bag.">
+    <meta property="og:description" content="Explore Steam game deals and shop verified computers and accessories.">
     <meta property="og:image" content="src/Gaming%20setup%20banner.png">
     <title>Shop Store — PC game deals</title>
     <link rel="icon" type="image/png" href="src/logo.png">
@@ -42,7 +42,7 @@
             <div class="hero-copy">
                 <p class="eyebrow">Find your next favourite</p>
                 <h1 id="hero-title">Great games.<br><span>Better prices.</span></h1>
-                <p class="hero-description">Explore current Steam game offers, add picks to your local demo bag, and browse the hardware for your setup.</p>
+                <p class="hero-description">Explore current Steam game offers and shop verified computers and accessories with secure checkout.</p>
                 <div class="hero-actions">
                     <a class="button button-primary" href="#catalog">Explore the collection <span aria-hidden="true">→</span></a>
                     <a class="text-link" href="#categories">Browse categories</a>
@@ -60,7 +60,7 @@
             <div class="page-width value-strip-inner">
                 <p><span aria-hidden="true">✳</span> Live Steam offers</p>
                 <p><span aria-hidden="true">✳</span> Prices shown in USD</p>
-                <p><span aria-hidden="true">✳</span> Local demo bag</p>
+                <p><span aria-hidden="true">✳</span> Secure hardware checkout</p>
             </div>
         </section>
 
@@ -114,7 +114,7 @@
             <div class="story-copy">
                 <p class="eyebrow">Build your setup</p>
                 <h2 id="story-title">Make room for what you love.</h2>
-                <p>Discover Steam PC game offers alongside computers and accessories. Add products to your local demo bag to try the shopping flow; demo items are not purchases or confirmed stock.</p>
+                <p>Discover Steam PC game offers alongside computers and accessories. Steam listings open on their own store; verified hardware orders use secure Stripe checkout.</p>
                 <a class="button button-dark" href="pc-store.html">Explore PCs & accessories <span aria-hidden="true">→</span></a>
             </div>
         </section>
@@ -124,8 +124,8 @@
                 <div><p class="eyebrow">Good to know</p><h2>Questions, answered.</h2><p class="muted">A few helpful details before you shop.</p></div>
                 <div class="faq-list">
                     <details><summary>Where do product details come from?</summary><p>The local shop catalog is used when available. Otherwise, live PC game deal listings and prices come from CheapShark's public API; Steam review summaries are shown only when supplied by that API.</p></details>
-                    <details><summary>Can I add a game deal to my bag?</summary><p>Yes, as a local demo item. The price comes from CheapShark's Steam offer data; use the Steam link to visit the listing. Adding it to your bag does not buy or grant a game license.</p></details>
-                    <details><summary>Does the demo checkout take payment?</summary><p>No. It can save a demo order summary in this browser, but does not collect payment, reserve stock, or send an order to a merchant.</p></details>
+                    <details><summary>Can I buy a game deal here?</summary><p>No. These are external Steam listings. Follow the Steam link to purchase the game there; Shop Store does not sell or provide game licenses.</p></details>
+                    <details><summary>How are hardware orders paid?</summary><p>Verified hardware orders use Stripe Checkout. Inventory is reserved on the server and an order appears in the admin dashboard only after Stripe confirms payment.</p></details>
                 </div>
             </div>
         </section>
@@ -135,15 +135,15 @@
         <div class="page-width footer-main">
             <div class="footer-brand"><a class="brand" href="#home"><img src="src/logo.png" alt="" width="36" height="34"><span>shop<span class="brand-period">.</span></span></a><p>Games, computers, and setup essentials.</p></div>
             <div class="footer-links"><h2>Explore</h2><a href="#categories">Categories</a><a href="#catalog">Shop all</a><a href="pc-store.html">PC & accessories</a><a href="#why-shop">Our promise</a></div>
-            <div class="footer-links"><h2>Need a hand?</h2><a href="#faq">Questions?</a><a href="yourproducts.html">Your shopping bag</a></div>
+            <div class="footer-links"><h2>Need a hand?</h2><a href="#faq">Questions?</a><a href="yourproducts.html">Your shopping bag</a><a href="admin.html">Order dashboard</a></div>
         </div>
-        <div class="page-width footer-bottom"><span>© <span id="current-year">2026</span> Shop Store</span><span>Demo checkout only — no payment or shipping.</span></div>
+        <div class="page-width footer-bottom"><span>© <span id="current-year">2026</span> Shop Store</span><span>Secure checkout for verified hardware products.</span></div>
     </footer>
 
     <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
         <div class="dialog-header"><div><p class="eyebrow">Your picks</p><h2 id="cart-title">Shopping bag</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close shopping bag">×</button></div>
         <div class="cart-items" id="cart-items"></div>
-        <div class="cart-summary"><p class="cart-total" id="cart-total">Subtotal <strong>$0.00</strong></p><p class="muted">Demo totals only. No payment or delivery.</p><button class="button button-primary checkout-trigger" type="button">Continue to demo checkout</button><a class="text-link" href="yourproducts.html">View full bag</a></div>
+        <div class="cart-summary"><p class="cart-total" id="cart-total">Subtotal <strong>$0.00</strong></p><p class="muted">Shipping and applicable tax are confirmed securely at checkout.</p><button class="button button-primary checkout-trigger" type="button">Continue to checkout</button><a class="text-link" href="yourproducts.html">View full bag</a></div>
     </dialog>
 
     <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
@@ -153,18 +153,10 @@
 
     <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
         <form class="checkout-form" id="checkout-form">
-            <div class="dialog-header"><div><p class="eyebrow">Local demo only</p><h2 id="checkout-title">Review your details</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close checkout">×</button></div>
-            <p class="muted">We will save an order summary on this device only. No payment, stock reservation, or shipping will take place; your contact details will not be stored.</p>
-            <div class="form-grid">
-                <label class="form-field form-field-wide">Full name<input name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your full name"></label>
-                <label class="form-field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
-                <label class="form-field">Phone number<input name="phone" type="tel" autocomplete="tel" required title="Enter a phone number using digits and common phone symbols." placeholder="+1 555 0100"></label>
-                <label class="form-field form-field-wide">Delivery address<input name="address" autocomplete="street-address" required minlength="5" maxlength="200" placeholder="Street address"></label>
-                <label class="form-field">City<input name="city" autocomplete="address-level2" required minlength="2" maxlength="80" placeholder="City"></label>
-                <label class="form-field">Postal code<input name="postalCode" autocomplete="postal-code" required title="Enter a postal code using 3–12 letters, numbers, spaces, or hyphens." placeholder="Postal code"></label>
-            </div>
-            <p class="checkout-total" id="checkout-total">Demo total <strong>$0.00</strong></p>
-            <button class="button button-primary" type="submit">Save demo order</button>
+            <div class="dialog-header"><div><p class="eyebrow">Secure payment</p><h2 id="checkout-title">Continue to Stripe Checkout</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close checkout">×</button></div>
+            <p class="muted">Stripe securely collects payment, contact details, and your delivery address. Prices and stock are rechecked by Shop Store before checkout. Your bag stays saved if you cancel.</p>
+            <p class="checkout-total" id="checkout-total">Products subtotal <strong>$0.00</strong></p>
+            <button class="button button-primary" type="submit">Continue to secure payment</button>
             <p class="form-message" id="checkout-message" role="status" aria-live="polite"></p>
         </form>
     </dialog>

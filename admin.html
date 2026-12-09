@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#11130f">
+    <title>Order dashboard — Shop Store</title>
+    <link rel="icon" type="image/png" href="src/logo.png">
+    <link rel="stylesheet" href="interface.css">
+    <script src="admin.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="interface.html" aria-label="Shop Store home">
+            <img src="src/logo.png" alt="" width="42" height="40">
+            <span>shop<span class="brand-period">.</span></span>
+        </a>
+        <a class="header-cart" href="pc-store.html">View store</a>
+    </header>
+    <main class="page-width admin-page">
+        <p class="eyebrow">Store management</p>
+        <h1>Order dashboard</h1>
+        <p class="muted" id="admin-status" role="status" aria-live="polite">Checking dashboard configuration…</p>
+
+        <section class="admin-panel" id="admin-login-panel" hidden>
+            <h2>Administrator sign in</h2>
+            <p class="muted">Use an existing Supabase Auth account listed in the server's administrator allowlist.</p>
+            <form id="admin-login-form" class="admin-login-form">
+                <label class="form-field">Email address<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+                <label class="form-field">Password<input name="password" type="password" autocomplete="current-password" required></label>
+                <button class="button button-primary" type="submit">Sign in</button>
+                <p class="form-message" id="admin-login-message" role="alert"></p>
+            </form>
+        </section>
+
+        <section id="admin-dashboard" hidden>
+            <div class="admin-dashboard-heading">
+                <p class="muted">Customer and delivery details are visible only to authorized administrators.</p>
+                <button class="button button-dark" id="admin-sign-out" type="button">Sign out</button>
+            </div>
+            <div class="admin-stats" id="admin-stats"></div>
+            <div class="admin-orders-heading">
+                <h2>Recent orders</h2>
+                <button class="text-link" id="admin-refresh" type="button">Refresh orders</button>
+            </div>
+            <div class="admin-orders" id="admin-orders"></div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="page-width footer-bottom"><a class="text-link" href="interface.html">← Back to store</a><span>© <span id="current-year">2026</span> Shop Store</span></div>
+    </footer>
+</body>
+</html>

@@ -28,7 +28,7 @@
         </a>
     </header>
     <main class="bag-page page-width">
-        <div class="bag-heading"><div><p class="eyebrow">Saved for you</p><h1>Your shopping bag</h1></div><a class="text-link" href="interface.html#catalog">Continue shopping <span aria-hidden="true">→</span></a></div>
+        <div class="bag-heading"><div><p class="eyebrow">Saved for you</p><h1>Your shopping bag</h1></div><a class="text-link" href="pc-store.html#catalog">Continue shopping <span aria-hidden="true">→</span></a></div>
         <div class="bag-layout">
             <section class="bag-items-panel" aria-label="Items in your shopping bag">
                 <div class="bag-page-items" id="cart-page-items"></div>
@@ -36,29 +36,21 @@
             <aside class="bag-summary" aria-labelledby="summary-title">
                 <h2 id="summary-title">Order summary</h2>
                 <p class="cart-total" id="cart-page-total">Subtotal <strong>$0.00</strong></p>
-                <p class="muted">Delivery and any applicable taxes are not included.</p>
-                <button class="button button-primary checkout-trigger" type="button">Continue to demo checkout</button>
-                <p class="summary-note">Demo order only: no payment, stock reservation, or shipping. Sample API items are not real inventory.</p>
+                <p class="muted">Shipping and applicable tax are confirmed securely at checkout.</p>
+                <button class="button button-primary checkout-trigger" type="button">Continue to checkout</button>
+                <p class="summary-note">Only products in the verified store catalog can be purchased. Prices and stock are rechecked before payment.</p>
             </aside>
         </div>
     </main>
     <footer class="site-footer">
-        <div class="page-width footer-bottom"><a class="text-link" href="interface.html">← Back to Shop Store</a><span>© <span id="current-year">2026</span> Shop Store</span></div>
+        <div class="page-width footer-bottom"><a class="text-link" href="interface.html">← Back to Shop Store</a><a class="text-link" href="admin.html">Order dashboard</a><span>© <span id="current-year">2026</span> Shop Store</span></div>
     </footer>
     <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
         <form class="checkout-form" id="checkout-form">
-            <div class="dialog-header"><div><p class="eyebrow">Local demo only</p><h2 id="checkout-title">Review your details</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close checkout">×</button></div>
-            <p class="muted">We will save an order summary on this device only. No payment, stock reservation, or shipping will take place; your contact details will not be stored.</p>
-            <div class="form-grid">
-                <label class="form-field form-field-wide">Full name<input name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your full name"></label>
-                <label class="form-field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
-                <label class="form-field">Phone number<input name="phone" type="tel" autocomplete="tel" required title="Enter a phone number using digits and common phone symbols." placeholder="+1 555 0100"></label>
-                <label class="form-field form-field-wide">Delivery address<input name="address" autocomplete="street-address" required minlength="5" maxlength="200" placeholder="Street address"></label>
-                <label class="form-field">City<input name="city" autocomplete="address-level2" required minlength="2" maxlength="80" placeholder="City"></label>
-                <label class="form-field">Postal code<input name="postalCode" autocomplete="postal-code" required title="Enter a postal code using 3–12 letters, numbers, spaces, or hyphens." placeholder="Postal code"></label>
-            </div>
-            <p class="checkout-total" id="checkout-total">Demo total <strong>$0.00</strong></p>
-            <button class="button button-primary" type="submit">Save demo order</button>
+            <div class="dialog-header"><div><p class="eyebrow">Secure payment</p><h2 id="checkout-title">Continue to Stripe Checkout</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close checkout">×</button></div>
+            <p class="muted">Stripe securely collects payment, contact details, and your delivery address. Prices and stock are rechecked by Shop Store before checkout. Your bag stays saved if you cancel.</p>
+            <p class="checkout-total" id="checkout-total">Products subtotal <strong>$0.00</strong></p>
+            <button class="button button-primary" type="submit">Continue to secure payment</button>
             <p class="form-message" id="checkout-message" role="status" aria-live="polite"></p>
         </form>
     </dialog>
