@@ -1,10 +1,10 @@
 "use strict";
 
 const PRODUCTS_API_URL = "http://localhost:3000/api/products";
-const CHEAPSHARK_DEALS_API_URL = "https://www.cheapshark.com/api/1.0/deals?upperPrice=60&pageSize=24&sortBy=Deal%20Rating&desc=1&onSale=1&country=US";
-const CHEAPSHARK_STORES_API_URL = "https://www.cheapshark.com/api/1.0/stores";
-const CHEAPSHARK_REDIRECT_URL = "https://www.cheapshark.com/redirect?dealID=";
+const CHEAPSHARK_DEALS_API_URL = "https://www.cheapshark.com/api/1.0/deals?storeID=1&upperPrice=60&pageSize=60&sortBy=Deal%20Rating&desc=1&onSale=1&country=US";
+const DUMMYJSON_CATEGORIES = ["laptops", "tablets", "mobile-accessories"];
 const CART_STORAGE_KEY = "shop-store-cart-v1";
+const DEMO_ORDERS_STORAGE_KEY = "shop-store-demo-orders-v1";
 const CURRENCY_FORMATTER = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD"
@@ -109,6 +109,7 @@ function readCart() {
                     categoryName: String(item.categoryName || "Other"),
                     categoryId: item.categoryId === null || item.categoryId === undefined ? null : String(item.categoryId),
                     image: String(item.image || ""),
+                    source: item.source === "cheapshark" || item.source === "dummyjson" ? item.source : "local",
                     quantity
                 };
             })
@@ -177,28 +178,28 @@ function normalizeProduct(product) {
     };
 }
 
-function normalizeCheapSharkDeal(deal, stores) {
+function normalizeCheapSharkDeal(deal) {
     if (!deal || typeof deal !== "object") return null;
 
     const price = Number(deal.salePrice);
     const normalPrice = Number(deal.normalPrice);
-    const dealId = String(deal.dealID || "");
-    if (!dealId || !/^[A-Za-z0-9%+/=_-]+$/.test(dealId) ||
+    const steamAppId = String(deal.steamAppID || "");
+    const ratingPercent = Number(deal.steamRatingPercent);
+    const ratingCount = Number(deal.steamRatingCount);
+    if (!/^\d+$/.test(steamAppId) ||
         !String(deal.title || "").trim() || !Number.isFinite(price) || price < 0 ||
-        !Number.isFinite(normalPrice) || normalPrice < price) {
+        !Number.isFinite(normalPrice) || normalPrice < price ||
+        !Number.isFinite(ratingPercent) || ratingPercent < 70 ||
+        !Number.isFinite(ratingCount) || ratingCount < 100) {
         return null;
     }
 
     const image = String(deal.thumb || "");
-    const store = stores.get(String(deal.storeID));
     const ratingText = String(deal.steamRatingText || "").trim();
-    const ratingPercent = Number(deal.steamRatingPercent);
-    const description = ratingText && Number.isFinite(ratingPercent) && ratingPercent > 0
-        ? `PC game deal at ${store || "an online game store"}. Steam players rate it ${ratingText.toLowerCase()} (${ratingPercent}% positive).`
-        : `Current PC game deal from ${store || "an online game store"}. Prices and availability can change.`;
+    const description = `Current Steam offer. Players rate it ${ratingText.toLowerCase()} (${ratingPercent}% positive, ${ratingCount.toLocaleString("en-US")} reviews). This is a local demo-bag item; it does not include a game license.`;
 
     return {
-        id: `cheapshark-${dealId}`,
+        id: `steam-${steamAppId}`,
         name: String(deal.title).trim(),
         description,
         price,
@@ -206,13 +207,50 @@ function normalizeCheapSharkDeal(deal, stores) {
         savings: Number(deal.savings) || 0,
         stock: 1,
         categoryName: "PC games",
-        categoryId: "cheapshark-pc-games",
+        categoryId: "steam-pc-games",
         image: image.startsWith("https://") ? image : "",
         source: "cheapshark",
-        storeName: store || "Online game store",
+        storeName: "Steam",
         steamRatingText: ratingText,
-        steamRatingPercent: Number.isFinite(ratingPercent) && ratingPercent > 0 ? ratingPercent : null,
-        externalUrl: `${CHEAPSHARK_REDIRECT_URL}${dealId}`
+        steamRatingPercent: ratingPercent,
+        steamRatingCount: ratingCount,
+        externalUrl: `https://store.steampowered.com/app/${steamAppId}/`
+    };
+}
+
+function normalizeDemoHardwareProduct(product) {
+    if (!product || typeof product !== "object") return null;
+
+    const price = Number(product.price);
+    const stock = Number(product.stock);
+    const category = String(product.category || "");
+    const isAudioAccessory = category === "mobile-accessories" &&
+        /airpods|beats flex|echo plus|homepod mini/i.test(String(product.title || ""));
+    if (product.id === null || product.id === undefined || !String(product.title || "").trim() ||
+        !Number.isFinite(price) || price < 0 || !Number.isFinite(stock) || stock < 0 ||
+        (category !== "laptops" && category !== "tablets" && !isAudioAccessory)) {
+        return null;
+    }
+
+    const categoryName = category === "laptops"
+        ? "Laptops"
+        : category === "tablets" ? "Tablets" : "Audio accessories";
+    const image = String(product.thumbnail || product.images?.[0] || "");
+
+    return {
+        id: `dummyjson-${product.id}`,
+        name: String(product.title).trim(),
+        description: String(product.description || "Product details supplied by the demo catalog."),
+        price,
+        stock: Math.floor(stock),
+        categoryName,
+        categoryId: categoryName.toLowerCase().replace(/\s+/g, "-"),
+        image,
+        source: "dummyjson",
+        brand: String(product.brand || ""),
+        rating: Number(product.rating) || null,
+        warrantyInformation: String(product.warrantyInformation || ""),
+        shippingInformation: String(product.shippingInformation || "")
     };
 }
 
@@ -308,20 +346,24 @@ function renderProducts() {
 
     elements.productList.innerHTML = products.map(product => {
         const isExternalDeal = product.source === "cheapshark";
+        const isDemoProduct = product.source === "dummyjson" || isExternalDeal;
         const availability = isExternalDeal
-            ? "Live deal"
-            : product.stock > 0 ? "Available" : "Out of stock";
+            ? "Steam deal"
+            : product.source === "dummyjson"
+                ? "Demo listing"
+                : product.stock > 0 ? "Available" : "Out of stock";
         const originalPrice = isExternalDeal && product.normalPrice > product.price
             ? `<del class="product-original-price">${formatPrice(product.normalPrice)}</del>`
             : "";
+        const addButton = `<button class="add-to-cart" type="button" data-action="add" data-id="${escapeHTML(product.id)}" ${product.stock < 1 ? "disabled" : ""} aria-label="Add ${escapeHTML(product.name)} to ${isDemoProduct ? "demo " : ""}bag"><span aria-hidden="true">+</span> Add to ${isDemoProduct ? "demo " : ""}bag</button>`;
         const action = isExternalDeal
-            ? `<a class="add-to-cart deal-link" href="${escapeHTML(product.externalUrl)}" target="_blank" rel="noopener noreferrer" aria-label="View ${escapeHTML(product.name)} deal at ${escapeHTML(product.storeName)}">View deal <span aria-hidden="true">↗</span></a>`
-            : `<button class="add-to-cart" type="button" data-action="add" data-id="${escapeHTML(product.id)}" ${product.stock < 1 ? "disabled" : ""} aria-label="Add ${escapeHTML(product.name)} to bag"><span aria-hidden="true">+</span> Add to bag</button>`;
+            ? `<div class="deal-actions">${addButton}<a class="steam-store-link" href="${escapeHTML(product.externalUrl)}" target="_blank" rel="noopener noreferrer">Open Steam ↗</a></div>`
+            : addButton;
 
         return `
             <article class="product-card" data-product-id="${escapeHTML(product.id)}">
                 <button class="product-image-button" type="button" data-action="details" data-id="${escapeHTML(product.id)}" aria-label="View details for ${escapeHTML(product.name)}">
-                    <span class="product-stock ${isExternalDeal ? "deal-available" : product.stock > 0 ? "" : "is-out"}">${availability}</span>
+                    <span class="product-stock ${isDemoProduct ? "demo-listing" : product.stock > 0 ? "" : "is-out"}">${availability}</span>
                     ${isExternalDeal && product.savings > 0 ? `<span class="deal-discount">${Math.round(product.savings)}% off</span>` : ""}
                     ${productImage(product, "product-image")}
                 </button>
@@ -329,6 +371,7 @@ function renderProducts() {
                     <p class="product-category">${escapeHTML(product.categoryName)}</p>
                     <button class="product-name" type="button" data-action="details" data-id="${escapeHTML(product.id)}">${escapeHTML(product.name)}</button>
                     <p class="product-description">${escapeHTML(product.description || "A considered find for everyday life.")}</p>
+                    ${isDemoProduct ? '<p class="demo-product-note">Demo only — no real stock or payment</p>' : ""}
                     <div class="product-card-footer">
                         <span class="product-pricing">
                             <strong class="product-price">${formatPrice(product.price)}</strong>
@@ -342,7 +385,7 @@ function renderProducts() {
 }
 
 async function loadProducts() {
-    if (elements.catalogStatus) elements.catalogStatus.textContent = "Connecting to the product collection…";
+    if (elements.catalogStatus) elements.catalogStatus.textContent = "Loading current Steam deals…";
     if (elements.productList) elements.productList.setAttribute("aria-busy", "true");
 
     try {
@@ -360,39 +403,21 @@ async function loadProducts() {
             renderProducts();
             return;
         }
-        console.info("The local product API has no products; trying live PC game deals.");
+        console.info("The local product API has no products; trying Steam game deals.");
     } catch (error) {
-        console.info("The local product API is unavailable; trying live PC game deals.", error);
+        console.info("The local product API is unavailable; trying Steam game deals.", error);
     }
 
     try {
-        const [dealsResult, storesResult] = await Promise.allSettled([
-            fetchJSON(CHEAPSHARK_DEALS_API_URL, 10000),
-            fetchJSON(CHEAPSHARK_STORES_API_URL, 10000)
-        ]);
-        if (dealsResult.status === "rejected") throw dealsResult.reason;
-        const deals = dealsResult.value;
-        const storeData = storesResult.status === "fulfilled" ? storesResult.value : [];
-        if (storesResult.status === "rejected") {
-            console.warn("The game deals loaded, but retailer names are temporarily unavailable.", storesResult.reason);
-        }
+        const deals = await fetchJSON(CHEAPSHARK_DEALS_API_URL, 10000);
         if (!Array.isArray(deals)) throw new Error("The public game deals response was not a list.");
-        const stores = new Map(
-            (Array.isArray(storeData) ? storeData : [])
-                .filter(store => store && store.storeID && store.storeName && Number(store.isActive) === 1)
-                .map(store => [String(store.storeID), String(store.storeName)])
-        );
-        state.products = deals.map(deal => normalizeCheapSharkDeal(deal, stores)).filter(product => {
-            if (product) return true;
-            console.warn("Skipping a game deal with invalid title, price, or deal link.");
-            return false;
-        });
+        state.products = deals.map(normalizeCheapSharkDeal).filter(Boolean);
 
-        if (!state.products.length) throw new Error("The public game deals API returned no usable offers.");
+        if (!state.products.length) throw new Error("The public game deals API returned no well-rated offers.");
         renderCategories();
         renderProducts();
         if (elements.catalogStatus) {
-            elements.catalogStatus.innerHTML = `Live PC game offers via <a href="https://www.cheapshark.com/" target="_blank" rel="noopener noreferrer">CheapShark</a>. Prices and availability may change; follow “View deal” for the merchant's current offer.`;
+            elements.catalogStatus.innerHTML = `Steam price data via <a href="https://apidocs.cheapshark.com/" target="_blank" rel="noopener noreferrer">CheapShark</a>. Add items to the local demo bag or open the official Steam listing. No game license is included in a demo order.`;
         }
     } catch (error) {
         console.error("Could not load live PC game deals:", error);
@@ -433,6 +458,71 @@ async function loadProducts() {
     }
 }
 
+async function loadHardwareProducts() {
+    if (elements.catalogStatus) elements.catalogStatus.textContent = "Loading computers and accessories…";
+    if (elements.productList) elements.productList.setAttribute("aria-busy", "true");
+
+    try {
+        const localProducts = await fetchJSON(`${PRODUCTS_API_URL}?categoryId=2`, 3500);
+        if (!Array.isArray(localProducts)) throw new Error("The electronics catalog response was not a list.");
+
+        const availableLocalProducts = localProducts.map(normalizeProduct).filter(Boolean);
+        if (availableLocalProducts.length) {
+            state.products = availableLocalProducts;
+            renderCategories();
+            renderProducts();
+            if (elements.catalogStatus) {
+                elements.catalogStatus.textContent = "Products loaded from your local electronics catalog.";
+            }
+            return;
+        }
+    } catch (error) {
+        console.info("The local electronics catalog is unavailable; trying the hardware demo catalog.", error);
+    }
+
+    try {
+        const results = await Promise.allSettled(DUMMYJSON_CATEGORIES.map(category =>
+            fetchJSON(`https://dummyjson.com/products/category/${category}?limit=30`, 10000)
+        ));
+        const responses = results
+            .filter(result => result.status === "fulfilled")
+            .map(result => result.value);
+        if (!responses.length) {
+            const failedRequest = results.find(result => result.status === "rejected");
+            throw failedRequest ? failedRequest.reason : new Error("No hardware categories were returned.");
+        }
+
+        state.products = responses
+            .filter(response => response && Array.isArray(response.products))
+            .flatMap(response => response.products)
+            .map(normalizeDemoHardwareProduct)
+            .filter(Boolean);
+        if (!state.products.length) throw new Error("The hardware demo catalog returned no supported products.");
+
+        renderCategories();
+        renderProducts();
+        if (elements.catalogStatus) {
+            elements.catalogStatus.innerHTML = `Sample product data and images via <a href="https://dummyjson.com/docs/products" target="_blank" rel="noopener noreferrer">DummyJSON</a>. Prices and inventory are examples only; orders here are saved as local demos. Console hardware is not included in this sample API.`;
+        }
+    } catch (error) {
+        console.error("Could not load computer and accessory products:", error);
+        if (elements.productList) {
+            elements.productList.setAttribute("aria-busy", "false");
+            elements.productList.innerHTML = `
+                <div class="empty-state error-state">
+                    <span aria-hidden="true">!</span>
+                    <h3>The hardware catalog is unavailable</h3>
+                    <p>Start the local electronics API or try the sample catalog again.</p>
+                    <button class="button button-dark" type="button" data-action="retry-hardware">Try again</button>
+                </div>`;
+        }
+        if (elements.catalogStatus) elements.catalogStatus.textContent = "The computer and accessory catalogs could not be reached.";
+        if (elements.categoryList) elements.categoryList.innerHTML =
+            '<p class="muted" data-category-status>Categories will appear when products are available.</p>';
+        if (elements.resultCount) elements.resultCount.textContent = "";
+    }
+}
+
 function cartItemCount() {
     return state.cart.reduce((total, item) => total + item.quantity, 0);
 }
@@ -442,12 +532,18 @@ function cartSubtotal() {
 }
 
 function cartItemMarkup(item) {
+    const demoNote = item.source === "cheapshark"
+        ? '<p class="cart-demo-note">Demo item — no game license</p>'
+        : item.source === "dummyjson"
+            ? '<p class="cart-demo-note">Sample catalog item — no real stock</p>'
+            : "";
     return `
         <article class="cart-line">
             ${productImage(item, "cart-line-image")}
             <div class="cart-line-info">
                 <p class="product-category">${escapeHTML(item.categoryName)}</p>
                 <h3>${escapeHTML(item.name)}</h3>
+                ${demoNote}
                 <p class="cart-line-price">${formatPrice(item.price)} each</p>
                 <div class="quantity-control" aria-label="Quantity for ${escapeHTML(item.name)}">
                     <button type="button" data-action="decrease" data-id="${escapeHTML(item.id)}" aria-label="Decrease quantity of ${escapeHTML(item.name)}" ${item.quantity <= 1 ? "disabled" : ""}>−</button>
@@ -480,7 +576,10 @@ function renderCart() {
 
     const subtotal = formatPrice(cartSubtotal());
     [elements.cartTotal, elements.cartPageTotal, elements.checkoutTotal].forEach(total => {
-        if (total) total.innerHTML = `${total === elements.checkoutTotal ? "Bag subtotal" : "Subtotal"} <strong>${subtotal}</strong>`;
+        if (total) {
+            const label = total === elements.checkoutTotal ? "Demo total" : "Subtotal";
+            total.innerHTML = `${label} <strong>${subtotal}</strong>`;
+        }
     });
     document.querySelectorAll(".checkout-trigger").forEach(button => {
         button.disabled = state.cart.length === 0;
@@ -526,7 +625,9 @@ function addToCart(id, quantity = 1) {
     }
     saveCart();
     renderCart();
-    showToast(`${product.name} added to your bag.`);
+    showToast(product.source === "local"
+        ? `${product.name} added to your bag.`
+        : `${product.name} added to your local demo bag.`);
 }
 
 function updateQuantity(id, amount) {
@@ -555,19 +656,27 @@ function openProductDetails(id) {
     if (!product || !elements.detailDialog || !elements.detailContent) return;
 
     const isExternalDeal = product.source === "cheapshark";
+    const isDemoProduct = isExternalDeal || product.source === "dummyjson";
     const price = isExternalDeal && product.normalPrice > product.price
         ? `<p class="detail-price">${formatPrice(product.price)} <del class="product-original-price">${formatPrice(product.normalPrice)}</del></p>`
         : `<p class="detail-price">${formatPrice(product.price)}</p>`;
     const dealInfo = isExternalDeal
-        ? `<p class="detail-stock">${escapeHTML(product.storeName)} deal · Check current price at the merchant</p>
-            ${product.steamRatingText && product.steamRatingPercent ? `<p class="deal-rating">Steam players: ${escapeHTML(product.steamRatingText)} (${product.steamRatingPercent}% positive)</p>` : ""}`
+        ? `<p class="detail-stock">Steam deal · This demo bag does not include a game license.</p>
+            ${product.steamRatingText && product.steamRatingPercent ? `<p class="deal-rating">Steam players: ${escapeHTML(product.steamRatingText)} (${product.steamRatingPercent}% positive, ${product.steamRatingCount.toLocaleString("en-US")} reviews)</p>` : ""}`
+        : product.source === "dummyjson"
+            ? `<p class="detail-stock">Demo catalog listing · not real stock or shipping.</p>
+                ${product.brand ? `<p class="deal-rating">Brand: ${escapeHTML(product.brand)}</p>` : ""}
+                ${product.rating ? `<p class="deal-rating">Sample catalog rating: ${product.rating} / 5</p>` : ""}
+                ${product.warrantyInformation ? `<p class="deal-rating">${escapeHTML(product.warrantyInformation)}</p>` : ""}
+                ${product.shippingInformation ? `<p class="deal-rating">${escapeHTML(product.shippingInformation)}</p>` : ""}`
         : `<p class="detail-stock ${product.stock < 1 ? "is-out" : ""}">${product.stock > 0 ? `${product.stock} available` : "Currently out of stock"}</p>`;
     const action = isExternalDeal
-        ? `<a class="button button-primary" href="${escapeHTML(product.externalUrl)}" target="_blank" rel="noopener noreferrer">View deal at ${escapeHTML(product.storeName)} <span aria-hidden="true">↗</span></a>`
+        ? `<button class="button button-primary" type="button" data-action="add" data-id="${escapeHTML(product.id)}">Add to demo bag</button>
+            <a class="steam-store-link" href="${escapeHTML(product.externalUrl)}" target="_blank" rel="noopener noreferrer">Open the Steam listing <span aria-hidden="true">↗</span></a>`
         : `<label class="detail-quantity">Quantity
                 <input type="number" min="1" max="${product.stock}" value="1" data-detail-quantity ${product.stock < 1 ? "disabled" : ""}>
             </label>
-            <button class="button button-primary" type="button" data-action="add" data-id="${escapeHTML(product.id)}" ${product.stock < 1 ? "disabled" : ""}>Add to bag</button>`;
+            <button class="button button-primary" type="button" data-action="add" data-id="${escapeHTML(product.id)}" ${product.stock < 1 ? "disabled" : ""}>Add to ${isDemoProduct ? "demo " : ""}bag</button>`;
 
     elements.detailContent.innerHTML = `
         <div class="detail-layout">
@@ -632,6 +741,26 @@ function validateCheckout(form) {
     return form.reportValidity();
 }
 
+function saveDemoOrder() {
+    const savedOrders = localStorage.getItem(DEMO_ORDERS_STORAGE_KEY);
+    const orders = savedOrders ? JSON.parse(savedOrders) : [];
+    if (!Array.isArray(orders)) throw new Error("Saved demo order data is invalid.");
+
+    const order = {
+        reference: `DEMO-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        total: cartSubtotal(),
+        items: state.cart.map(item => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity
+        }))
+    };
+    localStorage.setItem(DEMO_ORDERS_STORAGE_KEY, JSON.stringify([order, ...orders].slice(0, 20)));
+    return order;
+}
+
 function handleDocumentClick(event) {
     const target = event.target instanceof Element ? event.target.closest("[data-action], [data-close-dialog], .checkout-trigger") : null;
     if (!target) return;
@@ -660,6 +789,7 @@ function handleDocumentClick(event) {
             showToast("Your bag is now empty.");
         }
         if (action === "retry") loadProducts();
+        if (action === "retry-hardware") loadHardwareProducts();
         if (action === "clear-filters") clearFilters();
     }
 }
@@ -700,9 +830,18 @@ function setupCheckout() {
         event.preventDefault();
         const message = document.getElementById("checkout-message");
         if (!validateCheckout(form)) return;
-        if (message) {
-            message.textContent = "Your details look good. No order has been placed because checkout is not connected yet.";
-            message.classList.add("is-success");
+        try {
+            const order = saveDemoOrder();
+            state.cart = [];
+            saveCart();
+            renderCart();
+            if (message) {
+                message.textContent = `Demo order ${order.reference} saved on this device. No payment, stock reservation, or shipping was processed. Your name and address were not stored.`;
+                message.classList.add("is-success");
+            }
+        } catch (error) {
+            console.error("Could not save the demo order on this device:", error);
+            if (message) message.textContent = "The demo order could not be saved in this browser. Your bag is unchanged.";
         }
     });
     form.addEventListener("input", event => event.target.setCustomValidity(""));
@@ -759,7 +898,11 @@ function initializeStore() {
     if (year) year.textContent = String(new Date().getFullYear());
 
     renderCart();
-    if (elements.productList || elements.categoryList) loadProducts();
+    if (document.body.dataset.catalogMode === "hardware") {
+        loadHardwareProducts();
+    } else if (elements.productList || elements.categoryList) {
+        loadProducts();
+    }
 }
 
 initializeStore();
