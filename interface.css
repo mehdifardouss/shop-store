@@ -366,8 +366,6 @@ dialog::backdrop { background: rgb(7 8 7 / 72%); backdrop-filter: blur(4px); }
     .primary-navigation.is-open { display: flex; flex-direction: column; }
     .primary-navigation a { padding: 12px 3px; border-bottom: 1px solid #272a24; }
     .primary-navigation a:last-child { border-bottom: 0; }
-    .primary-navigation.cart-page-navigation { display: flex; gap: 14px; margin-left: auto; }
-    .cart-page-navigation a { font-size: 11px; }
     .header-cart { gap: 6px; margin-left: 14px; font-size: 11px; }
     .header-cart svg { width: 17px; height: 17px; }
     .hero { grid-template-columns: 1fr; gap: 33px; min-height: auto; padding-block: 57px 49px; }
