@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Review and update the items in your Shop Store shopping bag.">
+    <meta name="theme-color" content="#11130f">
+    <title>Your shopping bag — Shop Store</title>
+    <link rel="icon" type="image/png" href="src/logo.png">
+    <link rel="stylesheet" href="interface.css">
+    <script src="shop.js" defer></script>
+</head>
+<body>
+    <div class="announcement">Your bag is saved in this browser</div>
+    <header class="site-header">
+        <a class="brand" href="interface.html" aria-label="Shop Store home">
+            <img src="src/logo.png" alt="" width="42" height="40">
+            <span>shop<span class="brand-period">.</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+            <a href="interface.html#categories">Categories</a>
+            <a href="interface.html#catalog">Shop all</a>
+            <a href="pc-store.html">PC & accessories</a>
+        </nav>
+        <a class="header-cart" href="yourproducts.html" aria-current="page" aria-label="Your shopping bag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+            <span>Bag</span><span class="cart-count" data-cart-count aria-live="polite">0</span>
+        </a>
+    </header>
+    <main class="bag-page page-width">
+        <div class="bag-heading"><div><p class="eyebrow">Saved for you</p><h1>Your shopping bag</h1></div><a class="text-link" href="pc-store.html#catalog">Continue shopping <span aria-hidden="true">→</span></a></div>
+        <div class="bag-layout">
+            <section class="bag-items-panel" aria-label="Items in your shopping bag">
+                <div class="bag-page-items" id="cart-page-items"></div>
+            </section>
+            <aside class="bag-summary" aria-labelledby="summary-title">
+                <h2 id="summary-title">Order summary</h2>
+                <p class="cart-total" id="cart-page-total">Subtotal <strong>$0.00</strong></p>
+                <p class="muted">Shipping and applicable tax are confirmed securely at checkout.</p>
+                <button class="button button-primary checkout-trigger" type="button">Continue to checkout</button>
+                <p class="summary-note">Only products in the verified store catalog can be purchased. Prices and stock are rechecked before payment.</p>
+            </aside>
+        </div>
+    </main>
+    <footer class="site-footer">
+        <div class="page-width footer-bottom"><a class="text-link" href="interface.html">← Back to Shop Store</a><a class="text-link" href="admin.html">Order dashboard</a><span>© <span id="current-year">2026</span> Shop Store</span></div>
+    </footer>
+    <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
+        <form class="checkout-form" id="checkout-form">
+            <div class="dialog-header"><div><p class="eyebrow">Secure payment</p><h2 id="checkout-title">Continue to Stripe Checkout</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close checkout">×</button></div>
+            <p class="muted">Stripe securely collects payment, contact details, and your delivery address. Prices and stock are rechecked by Shop Store before checkout. Your bag stays saved if you cancel.</p>
+            <p class="checkout-total" id="checkout-total">Products subtotal <strong>$0.00</strong></p>
+            <button class="button button-primary" type="submit">Continue to secure payment</button>
+            <p class="form-message" id="checkout-message" role="status" aria-live="polite"></p>
+        </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,182 +1,166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browse Steam PC game offers and Shop Store's verified computers and accessories catalog.">
+    <meta name="theme-color" content="#11130f">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Shop Store — PC game deals">
+    <meta property="og:description" content="Explore Steam game deals and shop verified computers and accessories.">
+    <meta property="og:image" content="src/Gaming%20setup%20banner.png">
+    <title>Shop Store — PC game deals</title>
+    <link rel="icon" type="image/png" href="src/logo.png">
     <link rel="stylesheet" href="interface.css">
-    <link rel="icon" type="image/png" href="src/newlogo.png">
-    <title>Shop - Gaming Store</title>
+    <script src="shop.js" defer></script>
 </head>
-
 <body>
-
-    <header>
-        <div class="logo">
-            <img src="src/newlogo.png" alt="Shop Logo">
-            <h1>SHOP</h1>
-        </div>
-        <nav>
-            <ul>
-                <li><a href="#head">Home</a></li>
-                <li><a href="#produiit">Products</a></li>
-                <li><a href="#footer">Contact</a></li>
-            </ul>
+    <div class="announcement">Live Steam offers <span>— shop PCs & accessories</span></div>
+    <header class="site-header">
+        <a class="brand" href="#home" aria-label="Shop Store home">
+            <img src="src/logo.png" alt="" width="42" height="40">
+            <span>shop<span class="brand-period">.</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+            <a href="#home">Home</a>
+            <a href="#categories">Categories</a>
+            <a href="#catalog">Shop all</a>
+            <a href="pc-store.html">PC & accessories</a>
+            <a href="#why-shop">Our promise</a>
         </nav>
-
-        <div class="rtulidateur ">
-            <i class="fa-solid fa-cart-shopping"></i>
-            <div class="la">
-           <div class="iback"> <i class="fa-regular fa-user"></i></div><p>Mehdi fardouss</p>
-            </div>
-        </div>
+        <button class="header-cart" type="button" data-action="open-cart" aria-label="Open your shopping bag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+            <span>Bag</span><span class="cart-count" data-cart-count aria-live="polite">0</span>
+        </button>
     </header>
 
-    <main>
-
-        <section id="head" CLASS="banner">
-            <div class="banner-text">
-                <h2>BUILT FOR YOUR NEXT LEVEL</h2>
-                <p>LEVEL UP YOUR GAMING EXPERIENCE</p>
-                <button>Shop Now</button>
+    <main id="home">
+        <section class="hero page-width" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow">Find your next favourite</p>
+                <h1 id="hero-title">Great games.<br><span>Better prices.</span></h1>
+                <p class="hero-description">Explore current Steam game offers and shop verified computers and accessories with secure checkout.</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#catalog">Explore the collection <span aria-hidden="true">→</span></a>
+                    <a class="text-link" href="#categories">Browse categories</a>
+                </div>
+                <div class="hero-note"><span class="status-dot"></span> New finds, all in one place</div>
             </div>
-            <div class="banner-image">
-                <img src="src/Gaming setup banner.png" alt="Gaming Setup">
+            <div class="hero-visual">
+                <img src="src/Gaming%20setup%20banner.png" alt="A carefully arranged gaming and workspace setup" fetchpriority="high" width="662" height="310">
+                <div class="hero-image-caption"><span>Make room for what you love</span><span class="caption-mark">✳</span></div>
+            </div>
+            <span class="hero-decoration" aria-hidden="true">S / 01</span>
+        </section>
+
+        <section class="value-strip" aria-label="Shopping information">
+            <div class="page-width value-strip-inner">
+                <p><span aria-hidden="true">✳</span> Live Steam offers</p>
+                <p><span aria-hidden="true">✳</span> Prices shown in USD</p>
+                <p><span aria-hidden="true">✳</span> Secure hardware checkout</p>
             </div>
         </section>
 
-
-        <section class="products" id="products">
-
-            <div class="product-find">
-
-                <section class="filters">
-                    <h2>Find your next upgrade</h2>
-                    <div class="filter-search">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input class="search" type="search" placeholder="Search products...">
-                    </div>
-
-                    <div class="filter-options">
-                       <form action="" classe="fooorme">
-                         <select class="bycategorie">
-    <option value="all">All Categories</option>
-    <option value="Electronics">Electronics</option>
-    <option value="Kitchen">Kitchen</option>
-    <option value="Outdoor">Outdoor</option>
-    <option value="Books">Books</option>
-</select>
-
-                        <select class="bystock">
-                            <option>All prodects</option>
-                            <option>In Stock</option>
-                             <option>Out Of Stock</option>
-                            
-                        </select>
-
-                        <select class="byprix">
-                            <option value="all">All Prices</option>
-                            <option value="10">Up to $10</option>
-                            <option value="20">Up to $20</option>
-                            <option value="30">Up to $30</option>
-                            <option value="50">Up to $50</option>
-                        </select>
-
-                        <select class="byrelevance">
-                            <option>Relevance</option>
-                            <option>Price: Low to High</option>
-                            <option>Price: High to Low</option>
-                        </select>
-                        <button type="reset" class="reset">reset</button>
-                       </form>
-                    </div>
-                </section>
-                
-
-                <section class="products" id="produiit">
-                    <div class="products-list">
-                        <!-- <article class="product-card">
-                            <img src="src/ps5.png" alt="PlayStation 5">
-                            <p>Sony · Consoles</p>
-                            <h3>PlayStation 5</h3>
-                            <h4>$499.99</h4>
-                            <p></p>
-                            <p></p>
-                            <button>
-                                <i class="fa-solid fa-cart-shopping"></i>
-                                Add to Cart
-                            </button>
-                        </article>
-                        <article class="product-card">
-                            <img src="src/ps5.png" alt="PlayStation 5">
-                            <p>Sony · Consoles</p>
-                            <h3>PlayStation 5</h3>
-                            <h4>$499.99</h4>
-                            <button>
-                                <i class="fa-solid fa-cart-shopping"></i>
-                                Add to Cart
-                            </button>
-                        </article>
-                        <article class="product-card">
-                            <img src="src/ps5.png" alt="PlayStation 5">
-                            <p>Sony · Consoles</p>
-                            <h3>PlayStation 5</h3>
-                            <h4>$499.99</h4>
-                            <button>
-                                <i class="fa-solid fa-cart-shopping"></i>
-                                Add to Cart
-                            </button>
-                        </article>
-                        <article class="product-card">
-                            <img src="src/ps5.png" alt="PlayStation 5">
-                            <p>Sony · Consoles</p>
-                            <h3>PlayStation 5</h3>
-                            <h4>$499.99</h4>
-                            <button class="achat">
-                                <i class="fa-solid fa-cart-shopping"></i>
-                                Add to Cart
-                            </button>
-                        </article> -->
-                    </div>
-                </section>
-    </main>
-
-
-
-    <footer id="footer">
-        <div class="start">
-            <div class="text">
-                <h2>SHOP</h2>
-                <p>Your ultimate destination for <br>
-                    gaming products and accessories.</p>
+        <section class="section page-width categories-section" id="categories" aria-labelledby="categories-title">
+            <div class="section-heading">
+                <div><p class="eyebrow">Find your corner</p><h2 id="categories-title">Shop by category</h2></div>
+                <a class="text-link" href="#catalog">See everything <span aria-hidden="true">→</span></a>
             </div>
-            <div>
-                <h3>Quick Links</h3>
-                <ul>
-                    <li><a href="#head">Home</a></li>
-                    <li><a href="#produiit">Products</a></li>
-                    <li><a href="#footer">Contact</a></li>
-                    <li><a href="#footer">Apropos de nous</a></li>
-                    <li><a href="#footer">Votre Panier</a></li>
-                    
-                </ul>
+            <div class="category-grid" id="category-list">
+                <p class="muted" data-category-status>Loading categories…</p>
             </div>
-            <div>
-                <h3>Follow Us</h3>
-                <div class="social">
-                    <a href=""><i class="fa-brands fa-facebook"> facebook</i></a>
-                    <a href=""><i class="fa-brands fa-instagram"> instagram</i></a>
-                    <a href=""><i class="fa-brands fa-discord"> discord</i></a>
+        </section>
 
+        <section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
+            <div class="page-width section">
+                <div class="section-heading catalog-heading">
+                    <div><p class="eyebrow">The good stuff</p><h2 id="catalog-title">Live PC game deals</h2></div>
+                    <p class="catalog-count" id="result-count" aria-live="polite"></p>
+                </div>
+                <div class="catalog-toolbar">
+                    <label class="search-field">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+                        <span class="visually-hidden">Search products</span>
+                        <input class="search" type="search" placeholder="Search the collection" autocomplete="off">
+                    </label>
+                    <div class="filter-controls">
+                        <label><span class="visually-hidden">Category</span><select class="bycategorie"><option value="all">All categories</option></select></label>
+                        <label><span class="visually-hidden">Availability</span><select class="bystock">
+                            <option value="all">Any availability</option><option value="in-stock">In stock</option><option value="out-of-stock">Out of stock</option>
+                        </select></label>
+                        <label><span class="visually-hidden">Maximum price</span><select class="byprix">
+                            <option value="all">Any price</option><option value="10">Up to $10</option><option value="20">Up to $20</option>
+                            <option value="30">Up to $30</option><option value="50">Up to $50</option><option value="100">Up to $100</option>
+                        </select></label>
+                        <label><span class="visually-hidden">Sort products</span><select class="byrelevance">
+                            <option value="featured">Recommended</option><option value="price-asc">Price: low to high</option>
+                            <option value="price-desc">Price: high to low</option><option value="name-asc">Name: A to Z</option>
+                        </select></label>
+                        <button class="reset text-link" type="button">Clear filters</button>
+                    </div>
+                </div>
+                <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Loading the shop catalog and live game offers…</p>
+                <div class="products-list" aria-live="polite" aria-busy="true">
+                    <div class="product-skeleton" aria-hidden="true"></div><div class="product-skeleton" aria-hidden="true"></div><div class="product-skeleton" aria-hidden="true"></div>
                 </div>
             </div>
-        </div>
-        <div class=" last">
-            <p> 2026 SHOP. All Rights Reserved.</p>
-        </div>
-    </footer>
-    <script src="shop.js"></script>
-</body>
+        </section>
 
+        <section class="story-section page-width" id="why-shop" aria-labelledby="story-title">
+            <div class="story-image"><img src="src/Gaming%20setup%20banner.png" alt="A welcoming, considered setup for work and play" loading="lazy" width="662" height="310"></div>
+            <div class="story-copy">
+                <p class="eyebrow">Build your setup</p>
+                <h2 id="story-title">Make room for what you love.</h2>
+                <p>Discover Steam PC game offers alongside computers and accessories. Steam listings open on their own store; verified hardware orders use secure Stripe checkout.</p>
+                <a class="button button-dark" href="pc-store.html">Explore PCs & accessories <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+
+        <section class="faq-section" id="faq">
+            <div class="page-width section faq-layout">
+                <div><p class="eyebrow">Good to know</p><h2>Questions, answered.</h2><p class="muted">A few helpful details before you shop.</p></div>
+                <div class="faq-list">
+                    <details><summary>Where do product details come from?</summary><p>The local shop catalog is used when available. Otherwise, live PC game deal listings and prices come from CheapShark's public API; Steam review summaries are shown only when supplied by that API.</p></details>
+                    <details><summary>Can I buy a game deal here?</summary><p>No. These are external Steam listings. Follow the Steam link to purchase the game there; Shop Store does not sell or provide game licenses.</p></details>
+                    <details><summary>How are hardware orders paid?</summary><p>Verified hardware orders use Stripe Checkout. Inventory is reserved on the server and an order appears in the admin dashboard only after Stripe confirms payment.</p></details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact">
+        <div class="page-width footer-main">
+            <div class="footer-brand"><a class="brand" href="#home"><img src="src/logo.png" alt="" width="36" height="34"><span>shop<span class="brand-period">.</span></span></a><p>Games, computers, and setup essentials.</p></div>
+            <div class="footer-links"><h2>Explore</h2><a href="#categories">Categories</a><a href="#catalog">Shop all</a><a href="pc-store.html">PC & accessories</a><a href="#why-shop">Our promise</a></div>
+            <div class="footer-links"><h2>Need a hand?</h2><a href="#faq">Questions?</a><a href="yourproducts.html">Your shopping bag</a><a href="admin.html">Order dashboard</a></div>
+        </div>
+        <div class="page-width footer-bottom"><span>© <span id="current-year">2026</span> Shop Store</span><span>Secure checkout for verified hardware products.</span></div>
+    </footer>
+
+    <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+        <div class="dialog-header"><div><p class="eyebrow">Your picks</p><h2 id="cart-title">Shopping bag</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close shopping bag">×</button></div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-summary"><p class="cart-total" id="cart-total">Subtotal <strong>$0.00</strong></p><p class="muted">Shipping and applicable tax are confirmed securely at checkout.</p><button class="button button-primary checkout-trigger" type="button">Continue to checkout</button><a class="text-link" href="yourproducts.html">View full bag</a></div>
+    </dialog>
+
+    <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
+        <button class="icon-button detail-close" type="button" data-close-dialog aria-label="Close product details">×</button>
+        <div id="detail-content"></div>
+    </dialog>
+
+    <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
+        <form class="checkout-form" id="checkout-form">
+            <div class="dialog-header"><div><p class="eyebrow">Secure payment</p><h2 id="checkout-title">Continue to Stripe Checkout</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close checkout">×</button></div>
+            <p class="muted">Stripe securely collects payment, contact details, and your delivery address. Prices and stock are rechecked by Shop Store before checkout. Your bag stays saved if you cancel.</p>
+            <p class="checkout-total" id="checkout-total">Products subtotal <strong>$0.00</strong></p>
+            <button class="button button-primary" type="submit">Continue to secure payment</button>
+            <p class="form-message" id="checkout-message" role="status" aria-live="polite"></p>
+        </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <a class="back-to-top" href="#home" aria-label="Back to top">↑</a>
+</body>
 </html>
