@@ -39,7 +39,7 @@
             <div>
                 <p class="eyebrow">The setup starts here</p>
                 <h1 id="hardware-title">Computers.<br><span>Gear. Good ideas.</span></h1>
-                <p>Browse the store's verified computers and accessories. Stock is reserved when you begin secure checkout and orders are recorded after payment is confirmed.</p>
+                <p>Browse computers and accessories here. If the real inventory is not configured yet, sample product cards are shown for preview only; only verified store products can be purchased.</p>
                 <a class="button button-primary" href="#catalog">Browse hardware <span aria-hidden="true">↓</span></a>
             </div>
             <img src="src/Gaming%20setup%20banner.png" alt="Gaming computer and desk setup" width="662" height="310">
@@ -99,7 +99,8 @@
             <div class="page-width section faq-layout">
                 <div><p class="eyebrow">Before you order</p><h2>Good to know.</h2><p class="muted">How secure checkout and orders work.</p></div>
                 <div class="faq-list">
-                    <details><summary>How is stock verified?</summary><p>The server checks the Supabase inventory and reserves available units before redirecting to Stripe. If payment is cancelled or the checkout expires, reserved stock is returned.</p></details>
+                    <details><summary>Are the preview products in stock?</summary><p>No. Sample cards help preview the layout only and cannot be purchased. Real products and stock appear here after the Shop Store catalog is configured.</p></details>
+                    <details><summary>How is real stock verified?</summary><p>The server checks the Supabase inventory and reserves available units before redirecting to Stripe. If payment is cancelled or the checkout expires, reserved stock is returned.</p></details>
                     <details><summary>When does an order appear?</summary><p>An order is marked paid only after Stripe sends a verified webhook. You can then review its items, total, customer, shipping details, and status in the protected admin dashboard.</p></details>
                     <details><summary>Can I buy the Steam offers here?</summary><p>No. Steam deals are external links and do not represent licenses sold by Shop Store. The hardware checkout only accepts products in the verified store catalog.</p></details>
                 </div>

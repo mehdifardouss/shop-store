@@ -483,16 +483,9 @@ async function loadHardwareProducts() {
             }
             return;
         }
-        if (!isLocalStaticPreview) {
-            throw new Error("The verified store inventory is empty.");
-        }
+        console.info("The verified hardware catalog is empty; loading clearly labeled preview products.");
     } catch (error) {
-        if (!isLocalStaticPreview) {
-            console.error("Could not load verified hardware inventory:", error);
-            renderHardwareUnavailable();
-            return;
-        }
-        console.info("The local electronics catalog is unavailable; trying the hardware demo catalog.", error);
+        console.info("The verified hardware catalog is unavailable; trying clearly labeled preview products.", error);
     }
 
     try {
@@ -517,7 +510,7 @@ async function loadHardwareProducts() {
         renderCategories();
         renderProducts();
         if (elements.catalogStatus) {
-            elements.catalogStatus.innerHTML = `Sample product data and images via <a href="https://dummyjson.com/docs/products" target="_blank" rel="noopener noreferrer">DummyJSON</a>. Prices and inventory are examples only; orders here are saved as local demos. Console hardware is not included in this sample API.`;
+            elements.catalogStatus.innerHTML = `Preview products and images via <a href="https://dummyjson.com/docs/products" target="_blank" rel="noopener noreferrer">DummyJSON</a>. These example prices and stock are not real inventory and cannot be purchased. Real products appear here once the Shop Store catalog is configured.`;
         }
     } catch (error) {
         console.error("Could not load computer and accessory products:", error);
